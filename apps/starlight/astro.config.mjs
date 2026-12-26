@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 // Astro applies `base` to links it generates, but NOT to `redirects` targets - a
 // target written as `/guidelines/...` resolves to unional.github.io/guidelines/...
 // and 404s. Verified against the built output.
-const base = 'typescript-blackbook';
+const base = (process.env.SITE_BASE ?? 'typescript-blackbook').replace(/^\/|\/$/g, '');
 /** @param {string} path */
 const to = (path) => `/${base}${path}`;
 
