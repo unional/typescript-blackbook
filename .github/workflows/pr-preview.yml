@@ -1,0 +1,25 @@
+name: PR preview
+
+on:
+  pull_request:
+    # `closed` must be listed, or previews are never removed.
+    types: [opened, reopened, synchronize, closed]
+    paths:
+      - 'apps/starlight/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/pr-preview.yml'
+
+permissions: {}
+
+jobs:
+  preview:
+    uses: repobuddy/.github/.github/workflows/pnpm-pages-preview.yml@v2
+    permissions:
+      contents: write # push to gh-pages
+      pull-requests: write # the preview comment
+    with:
+      publish-dir: apps/starlight/dist
+      build-command: pnpm web build
+      node-version: '24'

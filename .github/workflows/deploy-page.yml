@@ -1,47 +1,18 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Trigger the workflow every time you push to the `main` branch
-  # Using a different branch name? Replace `main` with your branch’s name
   push:
     branches: [main]
-  # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
 
-# Allow this job to clone the repo and create a page deployment
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout your repository using git
-        uses: actions/checkout@v7
-      - name: Install, build, and upload your site
-        uses: withastro/action@v6
-        with:
-          path: apps/starlight # The root location of your Astro project inside the repository. (optional)
-          # The action defaults to Node 20; Astro 7 requires >=22.12. Keep this in
-          # step with `node-version` in pull-request.yaml.
-          node-version: 24
-          # Detection is by lockfile, and it looks inside `path`. This is a pnpm
-          # workspace, so the lockfile is at the repo root and `apps/starlight` has
-          # none - the action exited 1 with "No lockfile found." before installing
-          # anything. Stating the package manager skips detection.
-          #
-          # Keep this version in step with `packageManager` in the root package.json.
-          package-manager: pnpm@12.6.0
-
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+    uses: repobuddy/.github/.github/workflows/pnpm-pages-deploy.yml@v2
+    permissions:
+      contents: write # push to gh-pages
+    with:
+      publish-dir: apps/starlight/dist
+      build-command: pnpm web build
+      node-version: '24'
